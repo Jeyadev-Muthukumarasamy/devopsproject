@@ -1,0 +1,49 @@
+services:
+  app:
+    build: .
+    image : myapp:latest
+    ports:
+      - "4000:4000"
+    environment:
+      DATABASE_URL: postgresql://myuser:mypassword@postgres:5432/taskmanager
+    depends_on:
+      - postgres
+    networks:
+      - monitoring
+
+  postgres:
+   image : postgres:13
+   ports:
+     - "5432:5432"
+   environment:
+      POSTGRES_USER: myuser
+      POSTGRES_PASSWORD: mypassword
+      POSTGRES_DB: taskmanager
+   volumes:
+      - postgres_data:/var/lib/postgresql/data
+   networks:
+      - monitoring
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./:/etc/prometheus
+    networks:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3001:3000"
+    networks:
+      - monitoring
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+volumes:
+  postgres_data:
+
+networks:
+  monitoring:
